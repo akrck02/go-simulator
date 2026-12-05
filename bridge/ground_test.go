@@ -97,8 +97,8 @@ func TestClearingAnAreaRemovesTrianglesAndInstances(t *testing.T) {
 		1, 0, 1, 2, 0, 1, 2, 0, 2, // inside the area
 		7, 0, 7, 8, 0, 7, 8, 0, 8, // outside
 	}}
-	trees := &scene.Instances{Transforms: []graphics.Mat4{graphics.Translate(graphics.Vec4{2.5, 0, 2.5, 0}), graphics.Translate(graphics.Vec4{9, 0, 9, 0}),
-		graphics.Translate(graphics.Vec4{0.5, 0, 0.5, 0})}, Colors: []graphics.Vec4{{1, 0, 0, 1}, {0, 1, 0, 1}, {0, 0, 1, 1}}}
+	trees := &scene.Instances{Transforms: []graphics.Matrix{graphics.Translate(graphics.Vector{2.5, 0, 2.5, 0}), graphics.Translate(graphics.Vector{9, 0, 9, 0}),
+		graphics.Translate(graphics.Vector{0.5, 0, 0.5, 0})}, Colors: []graphics.Vector{{1, 0, 0, 1}, {0, 1, 0, 1}, {0, 0, 1, 1}}}
 	drawn.Nodes = append(drawn.Nodes, &scene.Node{Name: "construcciones", Mesh: town},
 		&scene.Node{Name: "bosque", Mesh: &scene.Mesh{Name: "arbol"}, Instances: trees})
 	_, bridge := FromScene(drawn)
@@ -110,7 +110,7 @@ func TestClearingAnAreaRemovesTrianglesAndInstances(t *testing.T) {
 	if len(town.Indices) != 3 || town.Indices[0] != 3 || !town.Dirty {
 		t.Fatalf("only the outside triangle should stay: %v", town.Indices)
 	}
-	if len(trees.Transforms) != 2 || trees.Colors[0] != (graphics.Vec4{0, 1, 0, 1}) || trees.Colors[1] != (graphics.Vec4{0, 0, 1, 1}) || !trees.Dirty {
+	if len(trees.Transforms) != 2 || trees.Colors[0] != (graphics.Vector{0, 1, 0, 1}) || trees.Colors[1] != (graphics.Vector{0, 0, 1, 1}) || !trees.Dirty {
 		t.Fatalf("the outside tree and the spared one should stay, with their colours")
 	}
 	if drawn.Nodes[0].Mesh.VertexCount() != 4 {

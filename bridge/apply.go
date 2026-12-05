@@ -55,7 +55,7 @@ func (bridge *Bridge) add(entity *world.Entity) error {
 	node := &scene.Node{Name: string(entity.Identifier), Transform: graphics.Identity(), Tags: copyTags(entity.Properties)}
 	bridge.kinds[entity.Identifier] = entity.Kind
 	if entity.Transform != nil {
-		node.Transform = graphics.Mat4(*entity.Transform)
+		node.Transform = graphics.Matrix(*entity.Transform)
 	}
 	parent, err := bridge.parentNode(entity.Parent)
 	if err != nil {
@@ -147,7 +147,7 @@ func (bridge *Bridge) modify(patch *world.Entity) error {
 		return fmt.Errorf("no entity %q", patch.Identifier)
 	}
 	if patch.Transform != nil {
-		node.Transform = graphics.Mat4(*patch.Transform)
+		node.Transform = graphics.Matrix(*patch.Transform)
 	}
 	if patch.Shape != nil {
 		if err := bridge.shape(patch.Identifier, node, patch.Shape); err != nil {
@@ -208,14 +208,14 @@ func (bridge *Bridge) setEnvironment(patch *world.Environment) {
 		environment.Water.Variation.Angle = *patch.TideAngle
 	}
 	if patch.Snow != nil {
-		color := graphics.Vec4{0.92, 0.94, 0.97, 1}
+		color := graphics.Vector{0.92, 0.94, 0.97, 1}
 		if environment.Snow != nil {
 			color = environment.Snow.Color
 		}
 		environment.Snow = &scene.Snow{Level: patch.Snow.Level, Blend: patch.Snow.Blend, Color: color}
 	}
 	if patch.FoliageTint != nil {
-		environment.FoliageTint = graphics.Vec4(*patch.FoliageTint)
+		environment.FoliageTint = graphics.Vector(*patch.FoliageTint)
 	}
 }
 

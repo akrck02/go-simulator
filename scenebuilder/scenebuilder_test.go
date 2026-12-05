@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/akrck02/go-renderer/scene"
 	"github.com/akrck02/go-simulator/world"
 )
 
@@ -51,5 +52,25 @@ func TestEntitiesBecomeMeshes(t *testing.T) {
 	// the outline is in scene coordinates (z to the south): the house reaches z = 0.01
 	if math.Abs(float64(southmost)-0.01) > 1e-4 {
 		t.Errorf("house reaches z = %v, want 0.01", southmost)
+	}
+}
+
+func TestAPatternBecomesABuiltInTextureWithCellsOfItsSize(test *testing.T) {
+	material := &scene.Material{}
+	applyPattern(material, "cobbles", 0.0005)
+	if material.Texture == nil {
+		test.Fatal("cobbles gave no texture")
+	}
+	// One repeat holds 5 cobbles of 0.5 m, so it is 2.5 m long: 400 repeats per kilometre.
+	if want := [2]float32{400, 400}; material.TextureScale != want {
+		test.Fatalf("texture scale %v, want %v", material.TextureScale, want)
+	}
+}
+
+func TestAnUnknownPatternLeavesTheMaterialPlain(test *testing.T) {
+	material := &scene.Material{}
+	applyPattern(material, "velvet", 0.001)
+	if material.Texture != nil || material.TextureScale != [2]float32{} {
+		test.Fatalf("an unknown pattern changed the material: %+v", material)
 	}
 }

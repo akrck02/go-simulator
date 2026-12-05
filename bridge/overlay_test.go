@@ -3,6 +3,7 @@ package bridge
 import (
 	"testing"
 
+	"github.com/akrck02/go-renderer/graphics"
 	"github.com/akrck02/go-renderer/scene"
 	"github.com/akrck02/go-simulator/spatial"
 	"github.com/akrck02/go-simulator/world"
@@ -138,5 +139,14 @@ func TestSceneLabelsBecomeTheBridges(t *testing.T) {
 	applyChanges(t, bridge, world.ModifyEntity(&world.Entity{Identifier: "lighthouse", Properties: map[string]any{"label": "Lighthouse (lit)"}}))
 	if drawn.Overlay.Labels[0].Text != "Lighthouse (lit)" {
 		t.Fatalf("and the bridge keeps it up to date")
+	}
+}
+
+func TestALabelColourIsReadAsOnAWebPage(test *testing.T) {
+	if got, want := tintOf("#ff0000"), (graphics.Vector{1, 0, 0, 1}); got != want {
+		test.Fatalf("tint %v, want %v", got, want)
+	}
+	if got := tintOf("not a colour"); got != (graphics.Vector{}) {
+		test.Fatalf("an unreadable colour gave %v, want the default (zero)", got)
 	}
 }

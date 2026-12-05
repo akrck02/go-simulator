@@ -12,7 +12,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"time"
 
 	"github.com/akrck02/go-renderer/loaders"
 	"github.com/akrck02/go-renderer/scene"
@@ -30,7 +29,7 @@ func main() {
 	advance := flag.Int("advance", 0, "steps every stepped stage this many times before showing (to start, or capture, further on)")
 	flag.Parse()
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "usage: simulator", viewer.Usage, "[-rules rules.yaml] [-advance N] scene.glb")
+		fmt.Fprintln(os.Stderr, "usage: simulator [viewer flags, see -h] [-rules rules.yaml] [-advance N] scene.glb")
 		os.Exit(2)
 	}
 	if err := run(flag.Arg(0), *rulesPath, *advance, options); err != nil {
@@ -40,7 +39,6 @@ func main() {
 }
 
 func run(scenePath, rulesPath string, advance int, options viewer.Options) error {
-	loadingStarted := time.Now()
 	drawn, err := loaders.LoadScene(scenePath)
 	if err != nil {
 		return fmt.Errorf("cannot load scene: %w", err)
@@ -55,7 +53,7 @@ func run(scenePath, rulesPath string, advance int, options viewer.Options) error
 			return err
 		}
 	}
-	return viewer.Run(drawn, options, "Simulator · "+scenePath, running.update, time.Since(loadingStarted))
+	return viewer.Run(drawn, options, "Simulator · "+scenePath, running.update)
 }
 
 func startSession(drawn *scene.Scene, rulesPath string) (*session, error) {

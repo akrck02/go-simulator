@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/akrck02/go-renderer/draw2d"
 	"github.com/akrck02/go-renderer/graphics"
 	"github.com/akrck02/go-renderer/scene"
 	"github.com/akrck02/go-simulator/world"
@@ -25,7 +26,7 @@ type overlayEntry struct {
 // middle on the ground.
 type labelAnchor struct {
 	node   *scene.Node
-	point  graphics.Vec4
+	point  graphics.Vector
 	height float32
 	ground bool // anchored at point, not at the node
 }
@@ -75,7 +76,7 @@ func shapeTop(shape *world.Shape, node *scene.Node) float32 {
 // roof) or over the middle point of a line, just over the ground for a flat shape.
 func (bridge *Bridge) groundAnchor(shape *world.Shape) labelAnchor {
 	x, z := labelSpotOf(shape)
-	return labelAnchor{point: graphics.Vec4{x, bridge.groundHeight(x, z) + liftOf(shape), z, 1}, height: shape.Height, ground: true}
+	return labelAnchor{point: graphics.Vector{x, bridge.groundHeight(x, z) + liftOf(shape), z, 1}, height: shape.Height, ground: true}
 }
 
 // labelSpotOf returns the average of an outline's corners, or the middle point of a line (a point
@@ -130,7 +131,7 @@ func labelFromProperties(properties map[string]any) scene.Label {
 		Icon:  textOf(properties[world.PropertyIcon]),
 		Badge: textOf(properties[world.PropertyBadge]),
 	}
-	label.Tint, _ = scene.ColorFromHex(textOf(properties[world.PropertyLabelColor]))
+	label.Tint = tintOf(textOf(properties[world.PropertyLabelColor]))
 	return label
 }
 
@@ -206,7 +207,7 @@ func (bridge *Bridge) showEvent(event *world.Event) {
 	if text == "" {
 		return
 	}
-	tint, _ := scene.ColorFromHex(textOf(event.Data[world.PropertyLabelColor]))
+	tint := tintOf(textOf(event.Data[world.PropertyLabelColor]))
 	bridge.scene.Overlay.AddNotice(textOf(event.Data[world.EventDataIcon]), text, tint)
 }
 
@@ -239,4 +240,14 @@ func numberOf(value any) (float64, bool) {
 		return float64(typed), true
 	}
 	return 0, false
+}
+
+// tintOf reads a label's colour, written as on a web page ("#rrggbb"). An empty or unreadable
+// colour gives the zero tint, which the overlay draws in its default colour.
+func tintOf(text string) graphics.Vector {
+	colour, err := draw2d.ParseHex(text)
+	if err != nil {
+		return graphics.Vector{} // no colour, or a wrong one, falls back to the default
+	}
+	return graphics.Vector(colour)
 }

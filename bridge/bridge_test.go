@@ -52,7 +52,7 @@ func TestChangeSetsChangeTheScene(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if drawn.Nodes[0].Transform.Apply(graphics.Vec4{0, 0, 0, 1})[0] != 3 {
+	if drawn.Nodes[0].Transform.Apply(graphics.Vector{0, 0, 0, 1})[0] != 3 {
 		t.Fatalf("the boat should move")
 	}
 	if len(drawn.Nodes) != 2 || drawn.Nodes[1].Name != "house-1" || drawn.Nodes[1].Mesh.VertexCount() != 24 {

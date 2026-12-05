@@ -107,12 +107,12 @@ func environmentOf(environment scene.Environment) world.Environment {
 	return described
 }
 
-func vectorOf(vector graphics.Vec4) spatial.Vector {
+func vectorOf(vector graphics.Vector) spatial.Vector {
 	return spatial.Vector{vector[0], vector[1], vector[2]}
 }
 
-func vec4Of(vector spatial.Vector) graphics.Vec4 {
-	return graphics.Vec4{vector[0], vector[1], vector[2], 0}
+func vec4Of(vector spatial.Vector) graphics.Vector {
+	return graphics.Vector{vector[0], vector[1], vector[2], 0}
 }
 
 func copyTags(tags map[string]any) map[string]any {

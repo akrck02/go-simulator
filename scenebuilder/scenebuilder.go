@@ -77,12 +77,12 @@ func instancesOf(copies *mesh.Instances) *scene.Instances {
 	instances := &scene.Instances{}
 	for index := range copies.Count() {
 		half := float64(copies.Turns[index]) / 2
-		position := graphics.Vec4{copies.Positions[3*index], copies.Positions[3*index+1], copies.Positions[3*index+2], 1}
-		rotation := graphics.Vec4{0, float32(math.Sin(half)), 0, float32(math.Cos(half))}
+		position := graphics.Vector{copies.Positions[3*index], copies.Positions[3*index+1], copies.Positions[3*index+2], 1}
+		rotation := graphics.Vector{0, float32(math.Sin(half)), 0, float32(math.Cos(half))}
 		scale := copies.Scales[index]
-		instances.Transforms = append(instances.Transforms, graphics.FromTranslationRotationScale(position, rotation, graphics.Vec4{scale, scale, scale, 1}))
+		instances.Transforms = append(instances.Transforms, graphics.FromTranslationRotationScale(position, rotation, graphics.Vector{scale, scale, scale, 1}))
 		tint := copies.Tints[4*index : 4*index+4]
-		instances.Colors = append(instances.Colors, graphics.Vec4{tint[0], tint[1], tint[2], tint[3]})
+		instances.Colors = append(instances.Colors, graphics.Vector{tint[0], tint[1], tint[2], tint[3]})
 	}
 	return instances
 }
@@ -150,12 +150,32 @@ func (builder *Builder) material(material mesh.Material) *scene.Material {
 	if existing, known := builder.materials[material.Name]; known {
 		return existing
 	}
-	made := &scene.Material{Name: material.Name, Kind: scene.KindLit, BaseColor: [4]float32{1, 1, 1, 1},
-		DoubleSided: material.DoubleSided, DepthBias: float32(material.DepthBias),
-		Pattern: scene.PatternNamed(material.Pattern), PatternScale: float32(material.PatternScale / 1000), Foliage: material.Foliage}
+	made := &scene.Material{Name: material.Name, Kind: scene.LitKind, BaseColor: [4]float32{1, 1, 1, 1},
+		DoubleSided: material.DoubleSided, DepthBias: float32(material.DepthBias), Foliage: material.Foliage}
 	if material.Kind == "glow" {
-		made.Kind = scene.KindGlow
+		made.Kind = scene.GlowKind
 	}
+	applyPattern(made, material.Pattern, material.PatternScale/1000)
 	builder.materials[material.Name] = made
 	return made
+}
+
+// cellsPerRepeat is how many of a pattern's cells (a stone, a course, a shingle row, a board) one
+// repeat of its built-in texture holds. It is a copy of the one in go-renderer's loaders/gltf.go.
+// TODO(akrck02): take it from go-renderer once it says how many cells each built-in texture holds.
+var cellsPerRepeat = map[string]float32{"cobbles": 5, "masonry": 4, "plaster": 4, "shingles": 6, "planks": 4, "grass": 4}
+
+// applyPattern gives a material the built-in texture a piece's pattern names, repeated so that
+// one cell measures cellKilometres. An unknown name, or no size, leaves the texture's own size.
+func applyPattern(material *scene.Material, pattern string, cellKilometres float64) {
+	texture, found := scene.BuiltInTexture(pattern)
+	if !found {
+		return
+	}
+	material.Texture = texture
+	if cellKilometres <= 0 {
+		return
+	}
+	repeats := float32(1 / (cellKilometres * float64(cellsPerRepeat[pattern])))
+	material.TextureScale = [2]float32{repeats, repeats}
 }

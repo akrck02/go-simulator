@@ -17,7 +17,7 @@ func (bridge *Bridge) clearArea(area *world.Area) {
 	polygons := newGroundPolygons(area.Outlines)
 	polygons.spared = newGroundPolygons(area.Keep).rings
 	touchedGround := false
-	bridge.scene.Walk(func(node *scene.Node, transform graphics.Mat4) {
+	bridge.scene.Walk(func(node *scene.Node, transform graphics.Matrix) {
 		if !slices.Contains(area.Nodes, node.Name) || node.Mesh == nil {
 			return
 		}
@@ -36,7 +36,7 @@ func (bridge *Bridge) clearArea(area *world.Area) {
 }
 
 // clearTriangles keeps the triangles whose middle, in world coordinates, is outside the polygons.
-func clearTriangles(mesh *scene.Mesh, transform graphics.Mat4, polygons groundPolygons) {
+func clearTriangles(mesh *scene.Mesh, transform graphics.Matrix, polygons groundPolygons) {
 	kept := make([]uint32, 0, len(mesh.Indices))
 	removed := false
 	mesh.ForEachTriangle(func(first, second, third uint32) {
@@ -52,18 +52,18 @@ func clearTriangles(mesh *scene.Mesh, transform graphics.Mat4, polygons groundPo
 	}
 }
 
-func middleOf(mesh *scene.Mesh, first, second, third uint32) graphics.Vec4 {
+func middleOf(mesh *scene.Mesh, first, second, third uint32) graphics.Vector {
 	a, b, c := mesh.Vertex(first), mesh.Vertex(second), mesh.Vertex(third)
-	return graphics.Vec4{(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3, 1}
+	return graphics.Vector{(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3, 1}
 }
 
 // clearInstances drops the instances whose origin, in world coordinates, is inside the polygons.
-func clearInstances(instances *scene.Instances, transform graphics.Mat4, polygons groundPolygons) {
+func clearInstances(instances *scene.Instances, transform graphics.Matrix, polygons groundPolygons) {
 	transforms := instances.Transforms[:0]
 	colors := instances.Colors[:0]
 	removed := false
 	for index, instance := range instances.Transforms {
-		origin := transform.Multiply(instance).Apply(graphics.Vec4{0, 0, 0, 1})
+		origin := transform.Multiply(instance).Apply(graphics.Vector{0, 0, 0, 1})
 		if polygons.contain(origin[0], origin[2]) {
 			removed = true
 			continue
