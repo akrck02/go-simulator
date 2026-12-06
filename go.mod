@@ -1,6 +1,6 @@
 module github.com/akrck02/go-simulator
 
-go 1.25.6
+go 1.27.4
 
 require (
 	github.com/akrck02/go-renderer v0.0.0
